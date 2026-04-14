@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telinno — Full Organizational Chart</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080d14;
+    --surface: #0f1923;
+    --surface2: #162030;
+    --border: #1e3048;
+    --accent: #00a8e8;
+    --accent2: #00d4aa;
+    --gold: #f0b429;
+    --red: #e85454;
+    --text: #e8edf2;
+    --text-muted: #7a93ab;
+    --kad1: #1a6b8a;
+    --kad2: #1a5c8a;
+    --kad3: #1a4a8a;
+    --kad4: #1a3d7a;
+    --ss: #2a5c3a;
+    --ceo-bg: #00a8e8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: auto;
+  }
+
+  /* PRINT / A3 */
+  @media print {
+    @page { size: A3 landscape; margin: 8mm; }
+    body { background: #fff; color: #000; }
+    .header { background: #0a1929 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .controls { display: none; }
+    .chart-wrapper { overflow: visible !important; }
+    .section-block { break-inside: avoid; page-break-inside: avoid; }
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0a1929 0%, #0d2137 50%, #071520 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-left h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .header-left h1 span { color: var(--accent); }
+  .header-sub { font-size: 12px; color: var(--text-muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+
+  .legend {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+  }
+
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+
+  .controls {
+    display: flex;
+    gap: 10px;
+    padding: 14px 40px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    padding: 7px 18px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .tab-btn:hover, .tab-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* MAIN CHART AREA */
+  .chart-wrapper {
+    padding: 30px 20px;
+    overflow-x: auto;
+    min-height: calc(100vh - 120px);
+  }
+
+  /* CEO / TOP LEVEL */
+  .ceo-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .ceo-card {
+    background: linear-gradient(135deg, #005f8a, #0087c2);
+    border: 2px solid var(--accent);
+    border-radius: 8px;
+    padding: 14px 28px;
+    text-align: center;
+    min-width: 200px;
+    box-shadow: 0 4px 20px rgba(0,168,232,0.3);
+    position: relative;
+  }
+
+  .ceo-card::after {
+    content: '';
+    position: absolute;
+    bottom: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 20px;
+    background: var(--accent);
+  }
+
+  .ceo-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 4px;
+  }
+
+  .ceo-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .ceo-role {
+    font-size: 11px;
+    color: rgba(255,255,255,0.8);
+    margin-top: 3px;
+  }
+
+  /* KAD COLUMNS ROW */
+  .kads-row {
+    display: flex;
+    gap: 0;
+    justify-content: center;
+    padding-top: 20px;
+    position: relative;
+  }
+
+  /* Horizontal connector line */
+  .kads-row::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 12.5%;
+    right: 12.5%;
+    height: 2px;
+    background: var(--border);
+  }
+
+  /* SECTION */
+  .section-block {
+    flex: 1;
+    min-width: 280px;
+    max-width: 340px;
+    border-left: 1px solid var(--border);
+    padding: 0 8px 20px;
+    position: relative;
+  }
+
+  .section-block:first-child { border-left: none; }
+
+  /* vertical connector from top line to section header */
+  .section-block::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 22px;
+    background: var(--border);
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 14px;
+    padding-top: 22px;
+  }
+
+  .section-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 4px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .section-subtitle {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* KAD leader card */
+  .kad-leader {
+    margin: 0 auto 12px;
+    max-width: 240px;
+    border-radius: 6px;
+    padding: 10px 14px;
+    text-align: center;
+    border: 1.5px solid;
+    position: relative;
+  }
+
+  .kad-leader::after {
+    content: '';
+    position: absolute;
+    bottom: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 12px;
+  }
+
+  /* TREE NODES */
+  .tree {
+    padding-left: 14px;
+  }
+
+  .tree-node {
+    position: relative;
+    margin-bottom: 2px;
+  }
+
+  .tree-node::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -12px;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .tree-node:last-child::before {
+    height: 14px;
+  }
+
+  .tree-node::after {
+    content: '';
+    position: absolute;
+    top: 14px;
+    left: -12px;
+    width: 10px;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Person Card */
+  .person {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    transition: border-color 0.15s, background 0.15s;
+    cursor: default;
+  }
+
+  .person:hover {
+    border-color: var(--border);
+    background: var(--surface2);
+  }
+
+  .person-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+    color: #fff;
+  }
+
+  .person-info { flex: 1; min-width: 0; }
+
+  .person-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .person-role {
+    font-size: 10.5px;
+    color: var(--accent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .person-old-role {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-style: italic;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .person-loc {
+    font-size: 9.5px;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 1px 5px;
+    white-space: nowrap;
+    align-self: flex-start;
+    margin-top: 2px;
+  }
+
+  /* Vacancy */
+  .person.vacancy .person-name {
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  .person.vacancy .person-avatar {
+    background: #3a2a00 !important;
+    border: 1px dashed var(--gold);
+    color: var(--gold);
+  }
+
+  /* Section colors */
+  .kad1 { background: linear-gradient(135deg, #0a3a50, #0d4a64); border-color: #1a6b8a; }
+  .kad1 .section-badge { background: #1a6b8a; }
+  .kad1 .person-avatar { background: #1a5c78; }
+  .kad1 .person-role { color: #4dcfff; }
+
+  .kad2 { background: linear-gradient(135deg, #0a2e50, #0d3a64); border-color: #1a4e8a; }
+  .kad2 .section-badge { background: #1a4e8a; }
+  .kad2 .person-avatar { background: #1a4278; }
+  .kad2 .person-role { color: #4d9fff; }
+
+  .kad3 { background: linear-gradient(135deg, #0a2240, #0c2d54); border-color: #1a3a78; }
+  .kad3 .section-badge { background: #1a3a78; }
+  .kad3 .person-avatar { background: #162e62; }
+  .kad3 .person-role { color: #7aa8f0; }
+
+  .kad4 { background: linear-gradient(135deg, #0a1e3c, #0c2a50); border-color: #1a3068; }
+  .kad4 .section-badge { background: #1a3068; }
+  .kad4 .person-avatar { background: #14245a; }
+  .kad4 .person-role { color: #8ab0f5; }
+
+  .ss-section { background: linear-gradient(135deg, #081e10, #0d2a18); border-color: #1a4a28; }
+  .ss-section .section-badge { background: #1a5c30; }
+  .ss-section .person-avatar { background: #1a4028; }
+  .ss-section .person-role { color: #4de8aa; }
+
+  /* kad-leader borders by section */
+  .kad1 .kad-leader { border-color: #1a6b8a; background: #0a3a50; }
+  .kad1 .kad-leader::after { background: #1a6b8a; }
+  .kad2 .kad-leader { border-color: #1a4e8a; background: #0a2e50; }
+  .kad2 .kad-leader::after { background: #1a4e8a; }
+  .kad3 .kad-leader { border-color: #1a3a78; background: #0a2240; }
+  .kad3 .kad-leader::after { background: #1a3a78; }
+  .kad4 .kad-leader { border-color: #1a3068; background: #0a1e3c; }
+  .kad4 .kad-leader::after { background: #1a3068; }
+  .ss-section .kad-leader { border-color: #1a5c30; background: #081e10; }
+
+  .kad-leader-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .kad-leader-role {
+    font-size: 11px;
+    color: var(--accent2);
+    margin-top: 2px;
+  }
+
+  .kad-leader-subrole {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-top: 1px;
+  }
+
+  /* Role-level indentation classes */
+  .level-1 { margin-left: 0; }
+  .level-2 { margin-left: 16px; }
+  .level-3 { margin-left: 32px; }
+
+  /* Separator within tree */
+  .group-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 8px 8px 3px;
+    border-top: 1px solid var(--border);
+    margin-top: 4px;
+  }
+
+  /* Tooltip on hover for old role */
+  .person[data-old]:hover .person-old-role { display: block; }
+
+  /* View toggle sections */
+  .section-view { display: none; }
+  .section-view.active { display: flex; }
+
+  /* Full view */
+  #view-all { display: flex; }
+
+  /* Footer */
+  .footer {
+    padding: 16px 40px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 30px;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--surface);
+  }
+
+  .footer span { display: flex; align-items: center; gap: 6px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>TELINNO <span>CONSULTING</span></h1>
+    <div class="header-sub">Key Account Structure — Full Organizational Chart</div>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#1a6b8a"></div>KAD 1 — Equipment Vendors</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#1a4e8a"></div>KAD 2 — Huawei/Gov</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#1a3a78"></div>KAD 3 — Telecom Operators</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#1a3068"></div>KAD 4 — TowerCo/Infras</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#1a5c30"></div>Shared Services</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#3a2a00; border:1px dashed #f0b429"></div>Vacancy</div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="tab-btn active" onclick="showView('all')">ALL</button>
+  <button class="tab-btn" onclick="showView('kad1')">KAD 1 — Equipment Vendors</button>
+  <button class="tab-btn" onclick="showView('kad2')">KAD 2 — Huawei / Gov</button>
+  <button class="tab-btn" onclick="showView('kad3')">KAD 3 — Telecom Operators</button>
+  <button class="tab-btn" onclick="showView('kad4')">KAD 4 — TowerCo / Infras</button>
+  <button class="tab-btn" onclick="showView('ss')">Shared Services</button>
+  <button class="tab-btn" onclick="window.print()" style="margin-left:auto; border-color:#f0b429; color:#f0b429;">🖨 Print A3</button>
+</div>
+
+<div class="chart-wrapper">
+
+  <!-- CEO -->
+  <div class="ceo-section">
+    <div class="ceo-card">
+      <div class="ceo-label">CEO / Group Lead</div>
+      <div class="ceo-name">Kehinde Adewoye</div>
+      <div class="ceo-role">Chief Executive Officer</div>
+    </div>
+  </div>
+
+  <!-- ALL VIEW -->
+  <div id="view-all" class="section-view active kads-row">
+
+    <!-- KAD 1 -->
+    <div class="section-block kad1">
+      <div class="section-header">
+        <div class="section-badge">KAD 1</div><br>
+        <div class="section-subtitle">Equipment Vendors</div>
+      </div>
+      <div class="kad-leader">
+        <div class="kad-leader-name">Kingsley Okougha</div>
+        <div class="kad-leader-role">KAD</div>
+        <div class="kad-leader-subrole">Tech Operations Manager</div>
+      </div>
+      <div class="tree">
+        <!-- L1 direct reports to Kingsley -->
+        <div class="tree-node">
+          <div class="person"><div class="person-avatar">AG</div><div class="person-info"><div class="person-name">Amadou Guindo</div><div class="person-role">HRBP</div></div><div class="person-loc">Mali</div></div>
+          <div class="tree" style="margin-left:16px">
+            <div class="tree-node"><div class="person"><div class="person-avatar">AL</div><div class="person-info"><div class="person-name">Andoh Lokoko</div><div class="person-role">Driver</div></div><div class="person-loc">CIV</div></div></div>
+            <div class="tree-node"><div class="person"><div class="person-avatar">KJ</div><div class="person-info"><div class="person-name">Koffitolat Joseph</div><div class="person-role">Driver</div></div><div class="person-loc">CIV</div></div></div>
+            <div class="tree-node"><div class="person"><div class="person-avatar">KD</div><div class="person-info"><div class="person-name">Korahi Didier</div><div class="person-role">Driver</div></div><div class="person-loc">CIV</div></div></div>
+            <div class="tree-node"><div class="person"><div class="person-avatar">KB</div><div class="person-info"><div class="person-name">Kindo Boureima</div><div class="person-role">Driver</div></div><div class="person-loc">CIV</div></div></div>
+          </div>
+        </div>
+        <div class="tree-node">
+          <div class="person"><div class="person-avatar">SS</div><div class="person-info"><div class="person-name">Sadio Sissoko</div><div class="person-role">Account Manager</div><div class="person-old-role">Commercial Manager</div></div><div class="person-loc">Mali</div></div>
+          <div class="tree" style="margin-left:16px">
+            <div class="tree-node"><div class="person"><div class="person-avatar">AS</div><div class="person-info"><div class="person-name">Ali Samuel Ojodomo</div><div class="person-role">Account Manager</div><div class="person-old-role">Key Account Manager</div></div><div class="person-loc">Nigeria</div></div></div>
+            <div class="tree-node"><div class="person"><div class="person-avatar">KY</div><div class="person-info"><div class="person-name">Kouadio Yoa Theophile</div><div class="person-role">Account Manager</div><div class="person-old-role">Country Finance Officer</div></div><div class="person-loc">CIV</div></div></div>
+            <div class="tree-node"><div class="person"><div class="person-avatar">JA</div><div class="person-info"><div class="person-name">Janet Akwi</div><div class="person-role">Account Manager</div><div class="person-old-role">Country Finance Officer</div></div><div class="person-loc">Cameroon</div></div></div>
+          </div>
+        </div>
+        <div class="tree-node">
+          <div class="person"><div class="person-avatar">YT</div><div class="person-info"><div class="person-name">Yamoussa Traore</div><div class="person-role">SME-RAN</div><div class="person-old-role">Assoc. Project Manager</div></div><div class="person-loc">Mali</div></div>
+          <div class="tree" style="margin-left:16px">
+            <div class="tree-node">
+              <div class="person"><div class="person-avatar">AJ</div><div class="person-info"><div class="person-name">Abang Juvert Ebotashu</div><div class="person-role">Project Manager</div></div><div class="person-loc">Cameroon</div></div>
+              <div class="tree" style="margin-left:16px">
+                <div class="tree-node">
+                  <div class="person"><div class="person-avatar">KB</div><div class="person-info"><div class="person-name">Kevin Bissong Bissong</div><div class="person-role">Project Coordinator</div></div><div class="person-loc">Cameroon</div></div>
+                  <div class="tree" style="margin-left:16px">
+                    <div class="tree-node"><div class="person"><div class="person-avatar">NE</div><div class="person-info"><div class="person-name">Njirinze Ebuka Frankyn</div><div class="person-role">I&C Technician</div></div><div class="person-loc">Cameroon</div></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tree-node"><div class="person"><div class="person-avatar">GM</div><div class="person-info"><div class="person-name">Guy Marcel Mondoleba</div><div class="person-role">Project Coordinator</div><div class="person-old-role">Project Manager - I&C</div></div><div class="person-loc">CIV</div></div>
+              <div class="tree" style="margin-left:16px">
+                <div class="tree-node"><div class="person"><div class="person-avatar">NJ</div><div class="person-info"><div class="person-name">N'Zi Jose Marc Devine</div><div class="person-role">I&C Engineer</div></div><div class="person-loc">CIV</div></div>
+                  <div class="tree" style="margin-left:16px">
+                    <div class="tree-node"><div class="person"><div class="person-avatar">KY</div><div class="person-info"><div class="person-name">Kafando Youssouf</div><div class="person-role">I&C Technician</div></div><div class="person-loc">CIV</div></div></div>
+                  </div>
+                </div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">MA</div><div class="person-info"><div class="person-name">MONNET AHOU ERIC</div><div class="person-role">I&C Engineer</div></div><div class="person-loc">CIV</div></div></div>
+              </div>
+            </div>
+            <div class="tree-node"><div class="person"><div class="person-avatar">BC</div><div class="person-info"><div class="person-name">Bima Coulibaly</div><div class="person-role">I&C Engineer</div></div><div class="person-loc">Mali</div></div>
+              <div class="tree" style="margin-left:16px">
+                <div class="tree-node"><div class="person"><div class="person-avatar">MB</div><div class="person-info"><div class="person-name">Mamadou BAH</div><div class="person-role">I&C Technician</div></div><div class="person-loc">Mali</div></div></div>
+              </div>
+            </div>
+            <div class="tree-node"><div class="person"><div class="person-avatar">JK</div><div class="person-info"><div class="person-name">Jean Apporte Kounan Koffi</div><div class="person-role">QHSE Officer</div></div><div class="person-loc">Mali</div></div></div>
+            <div class="tree-node"><div class="person vacancy"><div class="person-avatar">V</div><div class="person-info"><div class="person-name">Vacancy — Nigeria</div><div class="person-role">Project Manager</div></div></div></div>
+            <div class="tree-node"><div class="person vacancy"><div class="person-avatar">V</div><div class="person-info"><div class="person-name">Vacancy — Liberia</div><div class="person-role">Project Manager</div></div></div></div>
+          </div>
+        </div>
+        <div class="tree-node">
+          <div class="person"><div class="person-avatar">EN</div><div class="person-info"><div class="person-name">EFE Nomouja</div><div class="person-role">Project Manager</div><div class="person-old-role">Project Manager - RNO</div></div><div class="person-loc">CIV</div></div>
+          <div class="tree" style="margin-left:16px">
+            <div class="tree-node">
+              <div class="person"><div class="person-avatar">BG</div><div class="person-info"><div class="person-name">Bassiaka Guindo</div><div class="person-role">Project Manager</div><div class="person-old-role">Assoc. Project Manager</div></div><div class="person-loc">Mali</div></div>
+              <div class="tree" style="margin-left:16px">
+                <div class="tree-node"><div class="person"><div class="person-avatar">FF</div><div class="person-info"><div class="person-name">Fanta Fomba</div><div class="person-role">RNO Engineer</div></div><div class="person-loc">Mali</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">DB</div><div class="person-info"><div class="person-name">Djeneba Ba</div><div class="person-role">RNO Engineer</div></div><div class="person-loc">Mali</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">KC</div><div class="person-info"><div class="person-name">Kadidia Coulibaly</div><div class="person-role">RNO Engineer</div></div><div class="person-loc">Mali</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">OD</div><div class="person-info"><div class="person-name">Oumou Diallo</div><div class="person-role">RNO Engineer</div></div><div class="person-loc">Mali</div></div></div>
+              </div>
+            </div>
+            <div class="tree-node"><div class="person"><div class="person-avatar">AO</div><div class="person-info"><div class="person-name">Ahmed Olaitan</div><div class="person-role">Project Coordinator (Intern)</div></div><div class="person-loc">Nigeria</div></div></div>
+          </div>
+        </div>
+        <div class="tree-node"><div class="person"><div class="person-avatar">DS</div><div class="person-info"><div class="person-name">Djenebou SOW</div><div class="person-role">Finance Manager</div></div><div class="person-loc">Mali</div></div></div>
+        <div class="tree-node"><div class="person"><div class="person-avatar">MA</div><div class="person-info"><div class="person-name">Mohammed Abubakar</div><div class="person-role">Procurement Manager</div></div><div class="person-loc">Nigeria</div></div></div>
+      </div>
+    </div>
+
+    <!-- KAD 2 -->
+    <div class="section-block kad2">
+      <div class="section-header">
+        <div class="section-badge">KAD 2</div><br>
+        <div class="section-subtitle">Huawei / Regulators / Gov</div>
+      </div>
+      <div class="kad-leader">
+        <div class="kad-leader-name">Dayo Oyeniyi</div>
+        <div class="kad-leader-role">KAD</div>
+        <div class="kad-leader-subrole">Tech Operations Manager</div>
+      </div>
+      <div class="tree">
+        <div class="tree-node"><div class="person"><div class="person-avatar">LM</div><div class="person-info"><div class="person-name">Luvie Mafotsang</div><div class="person-role">HRBP</div></div><div class="person-loc">Cameroon</div></div></div>
+        <div class="tree-node"><div class="person"><div class="person-avatar">UM</div><div class="person-info"><div class="person-name">Umar Masud</div><div class="person-role">SME-RNO</div><div class="person-old-role">Tech Ops Manager</div></div><div class="person-loc">Niger</div></div></div>
+        <div class="tree-node">
+          <div class="person"><div class="person-avatar">MI</div><div class="person-info"><div class="person-name">Mohammed Ibrahim</div><div class="person-role">Senior Account Manager</div><div class="person-old-role">Project Manager</div></div><div class="person-loc">Nigeria</div></div>
+          <div class="tree" style="margin-left:16px">
+            <div class="tree-node">
+              <div class="person"><div class="person-avatar">OI</div><div class="person-info"><div class="person-name">Oguntona Ibukun</div><div class="person-role">Account Manager</div><div class="person-old-role">Project Support — Finance</div></div><div class="person-loc">Nigeria</div></div>
+              <div class="tree" style="margin-left:16px">
+                <div class="tree-node"><div class="person"><div class="person-avatar">SM</div><div class="person-info"><div class="person-name">Samuel Mauyon</div><div class="person-role">Project Coordinator (Intern)</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">JA</div><div class="person-info"><div class="person-name">Joel Abuganto</div><div class="person-role">Project Coordinator</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">KA</div><div class="person-info"><div class="person-name">Komolafe Adedamola Elkanah</div><div class="person-role">Project Coordinator</div></div><div class="person-loc">Nigeria</div></div></div>
+              </div>
+            </div>
+            <div class="tree-node">
+              <div class="person"><div class="person-avatar">YI</div><div class="person-info"><div class="person-name">Yakubu Isyaku Success</div><div class="person-role">Project Manager (Kano & Abuja)</div></div><div class="person-loc">Nigeria</div></div>
+            </div>
+            <div class="tree-node"><div class="person"><div class="person-avatar">AA</div><div class="person-info"><div class="person-name">Adegboye Adeola</div><div class="person-role">Account Officer (Intern)</div><div class="person-old-role">Commercial Intern</div></div><div class="person-loc">Nigeria</div></div></div>
+            <div class="tree-node"><div class="person vacancy"><div class="person-avatar">V</div><div class="person-info"><div class="person-name">Vacancy</div><div class="person-role">Project Coordinator</div></div><div class="person-loc">Nigeria</div></div></div>
+            <div class="tree-node"><div class="person vacancy"><div class="person-avatar">V</div><div class="person-info"><div class="person-name">Vacancy</div><div class="person-role">Project Coordinator</div></div><div class="person-loc">Nigeria</div></div></div>
+          </div>
+        </div>
+        <div class="tree-node">
+          <div class="person"><div class="person-avatar">OF</div><div class="person-info"><div class="person-name">Ojebuovboh Frederick Ailohi</div><div class="person-role">QHSE Manager</div></div><div class="person-loc">Nigeria</div></div>
+        </div>
+        <div class="tree-node">
+          <div class="person"><div class="person-avatar">AD</div><div class="person-info"><div class="person-name">Adedayo Adeyemi</div><div class="person-role">Senior Project Manager</div></div><div class="person-loc">SA</div></div>
+        </div>
+        <div class="tree-node">
+          <div class="person"><div class="person-avatar">MA</div><div class="person-info"><div class="person-name">Micheal Akindehin</div><div class="person-role">Project Manager</div></div><div class="person-loc">Nigeria</div></div>
+          <div class="tree" style="margin-left:16px">
+            <div class="tree-node"><div class="person"><div class="person-avatar">NM</div><div class="person-info"><div class="person-name">NNANNA MARTINS</div><div class="person-role">RNO Technician</div></div><div class="person-loc">Nigeria</div></div></div>
+            <div class="tree-node"><div class="person"><div class="person-avatar">SA</div><div class="person-info"><div class="person-name">Samuel Amogu</div><div class="person-role">RNO Technician</div></div><div class="person-loc">Nigeria</div></div></div>
+            <div class="tree-node"><div class="person"><div class="person-avatar">OR</div><div class="person-info"><div class="person-name">Oye Reuben Ojo</div><div class="person-role">RNO Technician</div></div><div class="person-loc">Nigeria</div></div></div>
+            <div class="tree-node"><div class="person"><div class="person-avatar">JE</div><div class="person-info"><div class="person-name">Jacob Ezekiel</div><div class="person-role">RNO Technician</div></div><div class="person-loc">Nigeria</div></div></div>
+            <div class="tree-node"><div class="person"><div class="person-avatar">OS</div><div class="person-info"><div class="person-name">Oyewale Babatunde Simon</div><div class="person-role">RNO Technician</div></div><div class="person-loc">Nigeria</div></div></div>
+            <div class="tree-node"><div class="person"><div class="person-avatar">AE</div><div class="person-info"><div class="person-name">Akinrinade Emmanuel Adeyinka</div><div class="person-role">RNO Technician</div></div><div class="person-loc">Nigeria</div></div></div>
+          </div>
+        </div>
+        <div class="tree-node"><div class="person"><div class="person-avatar">HA</div><div class="person-info"><div class="person-name">Haastrup Adeniyi .D.</div><div class="person-role">Finance Manager</div></div><div class="person-loc">Nigeria</div></div></div>
+        <div class="tree-node"><div class="person"><div class="person-avatar">ND</div><div class="person-info"><div class="person-name">Nwonkwo Donald</div><div class="person-role">Procurement Manager</div></div><div class="person-loc">Nigeria</div></div></div>
+      </div>
+    </div>
+
+    <!-- KAD 3 -->
+    <div class="section-block kad3">
+      <div class="section-header">
+        <div class="section-badge">KAD 3</div><br>
+        <div class="section-subtitle">Telecom Operators</div>
+      </div>
+      <div class="kad-leader">
+        <div class="kad-leader-name">Issaka Djibo Abdoul Aziz</div>
+        <div class="kad-leader-role">KAD</div>
+        <div class="kad-leader-subrole">Commercial Manager</div>
+      </div>
+      <div class="tree">
+        <div class="tree-node"><div class="person"><div class="person-avatar">BA</div><div class="person-info"><div class="person-name">Bassira Abdou Laouali</div><div class="person-role">HRBP</div></div><div class="person-loc">Niger</div></div></div>
+        <div class="tree-node">
+          <div class="person"><div class="person-avatar">UA</div><div class="person-info"><div class="person-name">Ubon Ukpong Augustine</div><div class="person-role">SME-Infrastructure</div><div class="person-old-role">Tech Ops Manager</div></div><div class="person-loc">Liberia</div></div>
+          <div class="tree" style="margin-left:16px">
+            <div class="tree-node">
+              <div class="person"><div class="person-avatar">MD</div><div class="person-info"><div class="person-name">Mohamadou Diakite</div><div class="person-role">Project Manager</div><div class="person-old-role">Assoc. Project Manager</div></div><div class="person-loc">Mali</div></div>
+              <div class="tree" style="margin-left:16px">
+                <div class="tree-node"><div class="person"><div class="person-avatar">MT</div><div class="person-info"><div class="person-name">Moussa Traore</div><div class="person-role">Fiber Technician</div></div><div class="person-loc">Mali</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">MG</div><div class="person-info"><div class="person-name">Mahamadou Gassama</div><div class="person-role">Fiber Technician</div></div><div class="person-loc">Mali</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">KD</div><div class="person-info"><div class="person-name">Kakoin Diarra</div><div class="person-role">Fiber Technician</div></div><div class="person-loc">Mali</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">MI</div><div class="person-info"><div class="person-name">Maxime Ibrahima Kamara</div><div class="person-role">Fiber Technician</div></div><div class="person-loc">Mali</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">IK</div><div class="person-info"><div class="person-name">Ibourahima KOITA</div><div class="person-role">Fiber Technician</div></div><div class="person-loc">Mali</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">AC</div><div class="person-info"><div class="person-name">Assa Coulibaly</div><div class="person-role">I&C Technician</div></div><div class="person-loc">Mali</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">HC</div><div class="person-info"><div class="person-name">Hadjara Coulibaly</div><div class="person-role">I&C Technician</div></div><div class="person-loc">Mali</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">OT</div><div class="person-info"><div class="person-name">Oumar Tounkara</div><div class="person-role">Driver</div></div><div class="person-loc">Mali</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">AS</div><div class="person-info"><div class="person-name">Abdoulaye Sissoko</div><div class="person-role">Driver</div></div><div class="person-loc">Mali</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">MT</div><div class="person-info"><div class="person-name">Mamadou Traore</div><div class="person-role">Driver</div></div><div class="person-loc">Mali</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">LC</div><div class="person-info"><div class="person-name">Lassina CISSE</div><div class="person-role">Driver</div></div><div class="person-loc">Mali</div></div></div>
+              </div>
+            </div>
+            <div class="tree-node">
+              <div class="person"><div class="person-avatar">OO</div><div class="person-info"><div class="person-name">Odume Thomas Ogbona</div><div class="person-role">Project Manager</div><div class="person-old-role">QHSE Officer/PM</div></div><div class="person-loc">Nigeria</div></div>
+              <div class="tree" style="margin-left:16px">
+                <div class="tree-node"><div class="person"><div class="person-avatar">GM</div><div class="person-info"><div class="person-name">Garvis Ifeanyi Mukoro</div><div class="person-role">RNO Technician</div></div><div class="person-loc">Cameroon</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">TT</div><div class="person-info"><div class="person-name">Tchounga Tankeu Simon</div><div class="person-role">RNO Technician</div></div><div class="person-loc">Cameroon</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">MS</div><div class="person-info"><div class="person-name">Mimbah Sonia Lum</div><div class="person-role">RNO Technician</div></div><div class="person-loc">Cameroon</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">AD</div><div class="person-info"><div class="person-name">Adeboye Sunday David</div><div class="person-role">Maintenance Engineer</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">MJ</div><div class="person-info"><div class="person-name">Mgbachi Julius</div><div class="person-role">Maintenance Engineer</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">EF</div><div class="person-info"><div class="person-name">Edota Francis</div><div class="person-role">Maintenance Engineer</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">AJ</div><div class="person-info"><div class="person-name">Ajala Abraham Adura</div><div class="person-role">Maintenance Engineer</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">OI</div><div class="person-info"><div class="person-name">Osanebe Ifeanyi</div><div class="person-role">Maintenance Engineer</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">AG</div><div class="person-info"><div class="person-name">Adeyemi Glory</div><div class="person-role">Maintenance Engineer</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">UA</div><div class="person-info"><div class="person-name">Uche Martins Amobi</div><div class="person-role">Maintenance Engineer</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">IP</div><div class="person-info"><div class="person-name">Iribogbe Peter</div><div class="person-role">Maintenance Technician</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">UN</div><div class="person-info"><div class="person-name">Ukpong Nsikan Daniel</div><div class="person-role">Maintenance Technician</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">OP</div><div class="person-info"><div class="person-name">Ojo Paul Olajide</div><div class="person-role">Maintenance Technician</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">TH</div><div class="person-info"><div class="person-name">Taiwo Hassan Olatunji</div><div class="person-role">Maintenance Technician</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">UF</div><div class="person-info"><div class="person-name">Ushene Favour Lucky</div><div class="person-role">Maintenance Technician</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">YR</div><div class="person-info"><div class="person-name">Yohanna Ruth</div><div class="person-role">Maintenance Technician</div></div><div class="person-loc">Nigeria</div></div></div>
+              </div>
+            </div>
+            <div class="tree-node">
+              <div class="person"><div class="person-avatar">AB</div><div class="person-info"><div class="person-name">Abdoul Nasser Bello Issoufou</div><div class="person-role">Project Manager</div></div><div class="person-loc">Niger</div></div>
+              <div class="tree" style="margin-left:16px">
+                <div class="tree-node"><div class="person"><div class="person-avatar">SS</div><div class="person-info"><div class="person-name">Saley Sode Oumarou</div><div class="person-role">Maintenance Engineer</div></div><div class="person-loc">Niger</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">SM</div><div class="person-info"><div class="person-name">Souley Mahaman Nourou</div><div class="person-role">Maintenance Engineer</div></div><div class="person-loc">Niger</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">GK</div><div class="person-info"><div class="person-name">Galiou Khamed</div><div class="person-role">Maintenance Engineer</div></div><div class="person-loc">Niger</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">MZ</div><div class="person-info"><div class="person-name">Mihiradji Zabeirou Souley</div><div class="person-role">Maintenance Engineer</div></div><div class="person-loc">Niger</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">AA</div><div class="person-info"><div class="person-name">Acho Askoumi Moussa</div><div class="person-role">Maintenance Engineer</div></div><div class="person-loc">Niger</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">AR</div><div class="person-info"><div class="person-name">Abdoul Razak Mahaman Issa</div><div class="person-role">Maintenance Engineer</div></div><div class="person-loc">Niger</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">KM</div><div class="person-info"><div class="person-name">Kiari Mamada</div><div class="person-role">Maintenance Engineer</div></div><div class="person-loc">Niger</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">MS</div><div class="person-info"><div class="person-name">Midjitapha Souley</div><div class="person-role">Maintenance Engineer</div></div><div class="person-loc">Niger</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">AE</div><div class="person-info"><div class="person-name">Abdourahamane Elhadj Bilal</div><div class="person-role">Maintenance Engineer</div></div><div class="person-loc">Niger</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">BA</div><div class="person-info"><div class="person-name">Boubacar Ango</div><div class="person-role">Maintenance Engineer</div></div><div class="person-loc">Niger</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">NB</div><div class="person-info"><div class="person-name">Nadia Boubakar</div><div class="person-role">Maintenance Engineer</div></div><div class="person-loc">Niger</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">MH</div><div class="person-info"><div class="person-name">Mohamed Harou</div><div class="person-role">Maintenance Engineer</div></div><div class="person-loc">Niger</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">IB</div><div class="person-info"><div class="person-name">Ibrahim Birgui</div><div class="person-role">Maintenance Engineer</div></div><div class="person-loc">Niger</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">AD</div><div class="person-info"><div class="person-name">Abdoulaye Djibo</div><div class="person-role">Maintenance Engineer</div></div><div class="person-loc">Niger</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">SO</div><div class="person-info"><div class="person-name">Salifou Oumarou</div><div class="person-role">Maintenance Engineer</div></div><div class="person-loc">Niger</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">IQ</div><div class="person-info"><div class="person-name">Ismaheel Quadri</div><div class="person-role">RNO Technician</div></div><div class="person-loc">Niger</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">AA</div><div class="person-info"><div class="person-name">Abdulshakur Abdulazeez</div><div class="person-role">RNO Technician</div></div><div class="person-loc">Niger</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">BA</div><div class="person-info"><div class="person-name">Boubacar Amadou</div><div class="person-role">Maintenance Technician</div></div><div class="person-loc">Niger</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">AK</div><div class="person-info"><div class="person-name">Akim Assani</div><div class="person-role">Maintenance Technician</div></div><div class="person-loc">Niger</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">AT</div><div class="person-info"><div class="person-name">Amadou Tidjani</div><div class="person-role">Maintenance Technician</div></div><div class="person-loc">Niger</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tree-node"><div class="person"><div class="person-avatar">LM</div><div class="person-info"><div class="person-name">Latifa Maman Sani</div><div class="person-role">Account Manager</div><div class="person-old-role">Key Account Manager</div></div><div class="person-loc">Niger</div></div></div>
+        <div class="tree-node"><div class="person"><div class="person-avatar">AD</div><div class="person-info"><div class="person-name">Aissata Dicko</div><div class="person-role">Account Manager</div><div class="person-old-role">Key Account Manager</div></div><div class="person-loc">Mali</div></div></div>
+        <div class="tree-node"><div class="person"><div class="person-avatar">MC</div><div class="person-info"><div class="person-name">Monthe Christelle Djuimo</div><div class="person-role">Account Manager</div><div class="person-old-role">Key Account Manager</div></div><div class="person-loc">Cameroon</div></div></div>
+        <div class="tree-node"><div class="person vacancy"><div class="person-avatar">V</div><div class="person-info"><div class="person-name">Vacancy — Nigeria</div><div class="person-role">Account Manager</div></div></div></div>
+        <div class="tree-node"><div class="person"><div class="person-avatar">BG</div><div class="person-info"><div class="person-name">Bintou Gnamba</div><div class="person-role">Procurement Manager</div></div><div class="person-loc">Mali</div></div></div>
+        <div class="tree-node"><div class="person"><div class="person-avatar">AI</div><div class="person-info"><div class="person-name">Ali Iddrissa</div><div class="person-role">Finance Manager</div></div><div class="person-loc">Niger</div></div></div>
+      </div>
+    </div>
+
+    <!-- KAD 4 -->
+    <div class="section-block kad4">
+      <div class="section-header">
+        <div class="section-badge">KAD 4</div><br>
+        <div class="section-subtitle">TowerCo &amp; Infras</div>
+      </div>
+      <div class="kad-leader">
+        <div class="kad-leader-name">Chikezie Nwogu</div>
+        <div class="kad-leader-role">KAD</div>
+        <div class="kad-leader-subrole">COO</div>
+      </div>
+      <div class="tree">
+        <div class="tree-node"><div class="person"><div class="person-avatar">AO</div><div class="person-info"><div class="person-name">Adeniyi Oluwadimimu</div><div class="person-role">HRBP</div></div><div class="person-loc">Nigeria</div></div></div>
+        <div class="tree-node">
+          <div class="person"><div class="person-avatar">SM</div><div class="person-info"><div class="person-name">Shuaibu Mohammed</div><div class="person-role">SME-Fiber</div><div class="person-old-role">Group Operations Manager</div></div><div class="person-loc">Nigeria</div></div>
+          <div class="tree" style="margin-left:16px">
+            <div class="tree-node">
+              <div class="person"><div class="person-avatar">AA</div><div class="person-info"><div class="person-name">Adeoye Oladele Adesola</div><div class="person-role">Project Manager — Fiber Impl.</div></div><div class="person-loc">Nigeria</div></div>
+              <div class="tree" style="margin-left:16px">
+                <div class="tree-node"><div class="person"><div class="person-avatar">EC</div><div class="person-info"><div class="person-name">Enyiorji Chinonso</div><div class="person-role">Fiber Technician</div><div class="person-old-role">QHSE Officer</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">OO</div><div class="person-info"><div class="person-name">Onyeaku Okechukwu Henry</div><div class="person-role">Fiber Technician</div><div class="person-old-role">QHSE Officer</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">AC</div><div class="person-info"><div class="person-name">Agbamuche Chris</div><div class="person-role">Fiber Technician</div><div class="person-old-role">QHSE Officer</div></div><div class="person-loc">Nigeria</div></div></div>
+              </div>
+            </div>
+            <div class="tree-node">
+              <div class="person"><div class="person-avatar">SA</div><div class="person-info"><div class="person-name">Suleiman Abdulmalik</div><div class="person-role">Project Manager — Fiber MS</div></div><div class="person-loc">Nigeria</div></div>
+              <div class="tree" style="margin-left:16px">
+                <div class="tree-node"><div class="person"><div class="person-avatar">BI</div><div class="person-info"><div class="person-name">Bashiru Isah</div><div class="person-role">Fiber Engineer</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">UA</div><div class="person-info"><div class="person-name">Usman Abubakar</div><div class="person-role">Fiber Engineer</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">IB</div><div class="person-info"><div class="person-name">Ibrahim Babatunde</div><div class="person-role">Fiber Engineer</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">BF</div><div class="person-info"><div class="person-name">Balogun Francis Onimisi</div><div class="person-role">Fiber Engineer</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">LD</div><div class="person-info"><div class="person-name">Lukas Daniel</div><div class="person-role">Fiber Engineer</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">NG</div><div class="person-info"><div class="person-name">Nazing Garba</div><div class="person-role">Fiber Technician</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">SA</div><div class="person-info"><div class="person-name">Shuaibu Abdulrasak</div><div class="person-role">Fiber Technician</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person"><div class="person-avatar">AS</div><div class="person-info"><div class="person-name">Agunbiade Sulaimon</div><div class="person-role">Project Support Officer</div></div><div class="person-loc">Nigeria</div></div></div>
+                <div class="tree-node"><div class="person vacancy"><div class="person-avatar">V</div><div class="person-info"><div class="person-name">Vacancy</div><div class="person-role">Fiber Technician</div></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tree-node">
+          <div class="person"><div class="person-avatar">EC</div><div class="person-info"><div class="person-name">Ekeoha Christopher Chukwuemeka</div><div class="person-role">Project Manager</div><div class="person-old-role">Project Coordinator</div></div><div class="person-loc">Nigeria</div></div>
+        </div>
+        <div class="tree-node"><div class="person"><div class="person-avatar">OT</div><div class="person-info"><div class="person-name">Obateru Tosin Mary</div><div class="person-role">Account Manager</div><div class="person-old-role">Key Account Manager</div></div><div class="person-loc">Nigeria</div></div></div>
+        <div class="tree-node"><div class="person"><div class="person-avatar">EP</div><div class="person-info"><div class="person-name">Ebube Peace</div><div class="person-role">Procurement Officer (Intern)</div></div><div class="person-loc">Nigeria</div></div></div>
+        <div class="tree-node"><div class="person"><div class="person-avatar">YS</div><div class="person-info"><div class="person-name">Yunus Salim Ayotomiwa</div><div class="person-role">Account Officer (Intern)</div></div><div class="person-loc">Nigeria</div></div></div>
+        <div class="tree-node"><div class="person vacancy"><div class="person-avatar">V</div><div class="person-info"><div class="person-name">Vacancy</div><div class="person-role">Finance Manager</div></div><div class="person-loc">Nigeria</div></div></div>
+        <div class="tree-node"><div class="person vacancy"><div class="person-avatar">V</div><div class="person-info"><div class="person-name">Vacancy</div><div class="person-role">Procurement Manager</div></div><div class="person-loc">Nigeria</div></div></div>
+        <div class="tree-node"><div class="person vacancy"><div class="person-avatar">V</div><div class="person-info"><div class="person-name">Vacancy</div><div class="person-role">Fiber Technician</div></div><div class="person-loc">Nigeria</div></div></div>
+      </div>
+    </div>
+
+    <!-- SHARED SERVICES -->
+    <div class="section-block ss-section">
+      <div class="section-header">
+        <div class="section-badge">SS</div><br>
+        <div class="section-subtitle">Shared Services</div>
+      </div>
+      <div class="kad-leader" style="max-width:240px">
+        <div class="kad-leader-name">Kehinde Adewoye</div>
+        <div class="kad-leader-role" style="color:var(--accent2)">Group Lead / CEO</div>
+        <div class="kad-leader-subrole">Shared Services anchor</div>
+      </div>
+      <div class="tree">
+        <div class="tree-node">
+          <div class="person"><div class="person-avatar" style="background:#1a5c30">BA</div><div class="person-info"><div class="person-name">Babatunde Edward Adeyemi</div><div class="person-role">Group Head, IT</div></div><div class="person-loc">Nigeria</div></div>
+          <div class="tree" style="margin-left:16px">
+            <div class="tree-node"><div class="person"><div class="person-avatar" style="background:#1a5c30">DA</div><div class="person-info"><div class="person-name">David Adediran</div><div class="person-role">Data Analyst</div></div><div class="person-loc">Nigeria</div></div></div>
+            <div class="tree-node"><div class="person"><div class="person-avatar" style="background:#1a5c30">SO</div><div class="person-info"><div class="person-name">Shhukura Opeyemi Abdulrazak</div><div class="person-role">Social Media Manager</div></div><div class="person-loc">Nigeria</div></div></div>
+            <div class="tree-node"><div class="person"><div class="person-avatar" style="background:#1a5c30">JO</div><div class="person-info"><div class="person-name">Jogunomi Oluwatimilehin</div><div class="person-role">Youth Corper</div></div><div class="person-loc">Nigeria</div></div></div>
+            <div class="tree-node"><div class="person"><div class="person-avatar" style="background:#1a5c30">IE</div><div class="person-info"><div class="person-name">Ileaboya Emmanuel</div><div class="person-role">Youth Corper</div></div><div class="person-loc">Nigeria</div></div></div>
+            <div class="tree-node"><div class="person"><div class="person-avatar" style="background:#1a5c30">EC</div><div class="person-info"><div class="person-name">Elimian Caleb</div><div class="person-role">Youth Corper</div></div><div class="person-loc">Nigeria</div></div></div>
+            <div class="tree-node"><div class="person"><div class="person-avatar" style="background:#1a5c30">AB</div><div class="person-info"><div class="person-name">Adewoyin Blessing</div><div class="person-role">Youth Corper</div></div><div class="person-loc">Nigeria</div></div></div>
+          </div>
+        </div>
+        <div class="tree-node"><div class="person"><div class="person-avatar" style="background:#1a5c30">MB</div><div class="person-info"><div class="person-name">Mutiat Bamidele</div><div class="person-role">Product Manager</div></div><div class="person-loc">Nigeria</div></div></div>
+        <div class="tree-node"><div class="person"><div class="person-avatar" style="background:#1a5c30">NN</div><div class="person-info"><div class="person-name">Nnamdi Nwonye</div><div class="person-role">Chief of Staff</div></div><div class="person-loc">Nigeria</div></div></div>
+        <div class="tree-node"><div class="person"><div class="person-avatar" style="background:#1a5c30">EI</div><div class="person-info"><div class="person-name">Eloisa Ibok</div><div class="person-role">Commercial Support Analyst</div></div><div class="person-loc">Nigeria</div></div></div>
+        <div class="tree-node"><div class="person"><div class="person-avatar" style="background:#1a5c30">JP</div><div class="person-info"><div class="person-name">Jima Potias</div><div class="person-role">Finance Operations</div></div><div class="person-loc">Nigeria</div></div></div>
+        <div class="tree-node"><div class="person"><div class="person-avatar" style="background:#1a5c30">AD</div><div class="person-info"><div class="person-name">Alpha Diallo</div><div class="person-role">Treasury & Tax Management</div></div></div></div>
+        <div class="tree-node"><div class="person"><div class="person-avatar" style="background:#1a5c30">AA</div><div class="person-info"><div class="person-name">Awoyomi Akintomiwa</div><div class="person-role">HR Officer (Intern)</div></div><div class="person-loc">Nigeria</div></div></div>
+        <div class="tree-node"><div class="person"><div class="person-avatar" style="background:#1a5c30">IK</div><div class="person-info"><div class="person-name">Isiaq Krusheed</div><div class="person-role">Project Manager (PMO)</div></div><div class="person-loc">Nigeria</div></div></div>
+        <div class="tree-node"><div class="person"><div class="person-avatar" style="background:#1a5c30">AE</div><div class="person-info"><div class="person-name">Adewale Emmanuel</div><div class="person-role">Project Logistics & Resources Support</div></div><div class="person-loc">Nigeria</div></div></div>
+        <div class="tree-node"><div class="person"><div class="person-avatar" style="background:#1a5c30">MW</div><div class="person-info"><div class="person-name">Mustapha Ayoola Wasiu</div><div class="person-role">Warehouse Logistic Officer</div></div><div class="person-loc">Nigeria</div></div></div>
+        <div class="tree-node"><div class="person"><div class="person-avatar" style="background:#1a5c30">AZ</div><div class="person-info"><div class="person-name">Ahmed Zekeri</div><div class="person-role">Logistics Officer</div></div><div class="person-loc">Nigeria</div></div></div>
+        <div class="tree-node"><div class="person"><div class="person-avatar" style="background:#1a5c30">AF</div><div class="person-info"><div class="person-name">Ayunwi Meme Fuh</div><div class="person-role">QHSE Officer</div></div><div class="person-loc">Cameroon</div></div></div>
+        <div class="tree-node"><div class="person"><div class="person-avatar" style="background:#1a5c30">EO</div><div class="person-info"><div class="person-name">Emmanuel Oboho</div><div class="person-role">QHSE Officer</div></div><div class="person-loc">CIV</div></div></div>
+        <div class="tree-node"><div class="person vacancy"><div class="person-avatar">V</div><div class="person-info"><div class="person-name">Vacancy ×3</div><div class="person-role">Warehouse Logistic Officer</div></div></div></div>
+      </div>
+    </div>
+
+  </div><!-- end view-all -->
+
+</div>
+
+<div class="footer">
+  <span>📋 <strong>Current Role</strong> shown in color — italic grey text shows previous Organisation Role (before restructuring)</span>
+  <span>🟡 Yellow-bordered cards = Vacant positions</span>
+  <span>📍 Location badges shown per person</span>
+  <span style="margin-left:auto">Telinno Consulting — Key Account Structure 2024</span>
+</div>
+
+<script>
+function showView(v) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  const all = document.getElementById('view-all');
+  // For now, all views show the full chart — future per-KAD filtering can be added
+  all.style.display = 'flex';
+}
+</script>
+
+</body>
+</html>
