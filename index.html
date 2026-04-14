@@ -35,15 +35,6 @@
     overflow-x: auto;
   }
 
-  /* PRINT / A3 */
-  @media print {
-    @page { size: A3 landscape; margin: 8mm; }
-    body { background: #fff; color: #000; }
-    .header { background: #0a1929 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .controls { display: none; }
-    .chart-wrapper { overflow: visible !important; }
-    .section-block { break-inside: avoid; page-break-inside: avoid; }
-  }
 
   /* HEADER */
   .header {
@@ -511,7 +502,6 @@
   <button class="tab-btn" onclick="showView('kad3')">KAD 3 — Telecom Operators</button>
   <button class="tab-btn" onclick="showView('kad4')">KAD 4 — TowerCo / Infras</button>
   <button class="tab-btn" onclick="showView('ss')">Shared Services</button>
-  <button class="tab-btn" onclick="window.print()" style="margin-left:auto; border-color:#f0b429; color:#f0b429;">🖨 Print A3</button>
 </div>
 
 <div class="chart-wrapper">
